@@ -1,0 +1,228 @@
+{
+  "name": "tpu_v6e",
+  "launch": true,
+  "host": "127.0.0.1",
+  "port": 8000,
+  "startup_timeout_s": 1800,
+  "servers": [
+    {
+      "name": "bf16_cached",
+      "model": "google/gemma-4-E2B-it",
+      "dtype": "bfloat16",
+      "max_model_len": 8192,
+      "gpu_memory_utilization": 0.9,
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 2048,
+      "prefix_caching": true,
+      "chunked_prefill": true,
+      "async_scheduling": true,
+      "tensor_parallel_size": 1,
+      "compilation_config": {
+        "compile_sizes": [16, 32, 64, 128, 256, 512, 1024, 2048]
+      },
+      "env": {
+        "VLLM_XLA_CACHE_PATH": "~/vllm_torchtpu_cache/xla",
+        "VLLM_CACHE_ROOT": "~/vllm_torchtpu_cache/vllm",
+        "TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT": "~/vllm_torchtpu_cache/tier3",
+        "VLLM_XLA_CHECK_RECOMPILATION": "1"
+      }
+    },
+    {
+      "name": "bf16_nocache",
+      "model": "google/gemma-4-E2B-it",
+      "dtype": "bfloat16",
+      "max_model_len": 8192,
+      "gpu_memory_utilization": 0.9,
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 2048,
+      "prefix_caching": false,
+      "chunked_prefill": true,
+      "async_scheduling": true,
+      "tensor_parallel_size": 1,
+      "env": {
+        "VLLM_XLA_CACHE_PATH": "~/vllm_torchtpu_cache/xla",
+        "VLLM_CACHE_ROOT": "~/vllm_torchtpu_cache/vllm",
+        "TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT": "~/vllm_torchtpu_cache/tier3"
+      }
+    },
+    {
+      "name": "bf16_nochunk",
+      "model": "google/gemma-4-E2B-it",
+      "dtype": "bfloat16",
+      "max_model_len": 8192,
+      "gpu_memory_utilization": 0.9,
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 8192,
+      "prefix_caching": true,
+      "chunked_prefill": false,
+      "async_scheduling": true,
+      "tensor_parallel_size": 1,
+      "env": {
+        "VLLM_XLA_CACHE_PATH": "~/vllm_torchtpu_cache/xla",
+        "VLLM_CACHE_ROOT": "~/vllm_torchtpu_cache/vllm",
+        "TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT": "~/vllm_torchtpu_cache/tier3"
+      }
+    },
+    {
+      "name": "fp8_kv_cached",
+      "model": "google/gemma-4-E2B-it",
+      "dtype": "bfloat16",
+      "kv_cache_dtype": "fp8",
+      "max_model_len": 8192,
+      "gpu_memory_utilization": 0.9,
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 2048,
+      "prefix_caching": true,
+      "chunked_prefill": true,
+      "async_scheduling": true,
+      "tensor_parallel_size": 1,
+      "compilation_config": {
+        "compile_sizes": [16, 32, 64, 128, 256, 512, 1024, 2048]
+      },
+      "env": {
+        "VLLM_XLA_CACHE_PATH": "~/vllm_torchtpu_cache/xla",
+        "VLLM_CACHE_ROOT": "~/vllm_torchtpu_cache/vllm",
+        "TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT": "~/vllm_torchtpu_cache/tier3"
+      }
+    },
+    {
+      "name": "bf16_profile",
+      "model": "google/gemma-4-E2B-it",
+      "dtype": "bfloat16",
+      "max_model_len": 8192,
+      "gpu_memory_utilization": 0.9,
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 2048,
+      "prefix_caching": true,
+      "chunked_prefill": true,
+      "async_scheduling": true,
+      "tensor_parallel_size": 1,
+      "compilation_config": {
+        "compile_sizes": [16, 32, 64, 128, 256, 512, 1024, 2048]
+      },
+      "env": {
+        "VLLM_XLA_CACHE_PATH": "~/vllm_torchtpu_cache/xla",
+        "VLLM_CACHE_ROOT": "~/vllm_torchtpu_cache/vllm",
+        "TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT": "~/vllm_torchtpu_cache/tier3"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "server": "bf16_cached",
+      "tag": "cold",
+      "workload": "short_short",
+      "concurrency": [1],
+      "num_requests": 8,
+      "warmup_requests": 0,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_cached",
+      "tag": "sweep",
+      "workload": "short_short",
+      "concurrency": [1, 4, 8, 16, 32, 64],
+      "num_requests": 64,
+      "warmup_requests": 4,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_cached",
+      "tag": "sweep",
+      "workload": "long_short",
+      "concurrency": [1, 4, 8, 16, 32, 64],
+      "num_requests": 64,
+      "warmup_requests": 2,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_cached",
+      "tag": "sweep",
+      "workload": "rag",
+      "concurrency": [1, 4, 8, 16, 32, 64],
+      "num_requests": 64,
+      "warmup_requests": 4,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_cached",
+      "tag": "apc",
+      "workload": "rag",
+      "concurrency": [1, 8, 32],
+      "num_requests": 32,
+      "warmup_requests": 4,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_cached",
+      "tag": "chunked",
+      "workload": "long_short",
+      "concurrency": [16],
+      "warmup_requests": 1,
+      "arrival": "burst"
+    },
+    {
+      "server": "bf16_cached",
+      "tag": "precision",
+      "workload": "short_short",
+      "concurrency": [8, 32],
+      "num_requests": 32,
+      "warmup_requests": 4,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_cached",
+      "tag": "precision",
+      "workload": "rag",
+      "concurrency": [8, 32],
+      "num_requests": 32,
+      "warmup_requests": 4,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_nocache",
+      "tag": "apc",
+      "workload": "rag",
+      "concurrency": [1, 8, 32],
+      "num_requests": 32,
+      "warmup_requests": 4,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_nochunk",
+      "tag": "chunked",
+      "workload": "long_short",
+      "concurrency": [16],
+      "warmup_requests": 1,
+      "arrival": "burst"
+    },
+    {
+      "server": "fp8_kv_cached",
+      "tag": "precision",
+      "workload": "short_short",
+      "concurrency": [8, 32],
+      "num_requests": 32,
+      "warmup_requests": 4,
+      "arrival": "closed"
+    },
+    {
+      "server": "fp8_kv_cached",
+      "tag": "precision",
+      "workload": "rag",
+      "concurrency": [8, 32],
+      "num_requests": 32,
+      "warmup_requests": 4,
+      "arrival": "closed"
+    },
+    {
+      "server": "bf16_profile",
+      "tag": "xprof",
+      "workload": "long_short",
+      "concurrency": [4],
+      "num_requests": 4,
+      "warmup_requests": 1,
+      "arrival": "closed",
+      "profile": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv*/
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+
+# OS & archives
+.DS_Store
+*.zip
+
+# Large / noisy benchmark artifacts (keeps results/**/summary.csv and results/**/plots/*.png)
+results/**/xprof/
+results/**/*.xplane.pb
+results/**/*.pt.trace.json.gz
+results/**/*.log
+results/**/requests.jsonl
+results/**/servers.json
